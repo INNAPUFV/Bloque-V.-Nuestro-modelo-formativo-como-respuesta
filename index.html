@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<!-- ORDEN 5 · Recurso 5.5 · Este curso, por dentro · Apartado de contenido 4 del Bloque V (sustituye a los nueve «Por qué…» en texto) · subir como este-curso-por-dentro.zip -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Este curso, por dentro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Crimson+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE: lúdico pero sereno; un juego de mesa para adultos que enseñan.
+   IDEA: un tablero en espiral (juego de la oca): nueve casillas «Por qué…», de fuera hacia dentro.
+   PICTURE: tablero 3×3 recorrido por una pista en espiral, con ficha de juego y carta que se gira.
+   COLOUR and TYPE: azul, violeta y frambuesa del curso alternando en la pista; centro en tinta. system-ui.
+   LAYOUT: introducción breve, tablero, carta superpuesta con pregunta → respuesta. */
+:root{
+  color-scheme:light;
+  --ink:#001A33; --muted:#44586C; --line:#CACACA; --soft:#F1F6FF;
+  --board:#F1F6FF; --focus:#1a56db; --radius:14px;
+}
+.k0{--c:#1F5FBF;--cl:#a9c4f6;--cd:#1b438f}
+.k1{--c:#003865;--cl:#cbb2f4;--cd:#4a2a8f}
+.k2{--c:#C03656;--cl:#f3abc9;--cd:#7d1c48}
+.k3{--c:#001A33;--cl:#6b7280;--cd:#000}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.5;padding:4px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;position:relative}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.intro{margin:0 0 14px;font-size:1rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hint{margin:0;color:var(--muted);font-size:.9rem}
+.prog{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}
+.pips{display:flex;gap:4px}
+.pips span{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--c);background:#fff;transition:background .3s}
+.pips span.on{background:var(--c)}
+
+/* Tablero */
+.board{position:relative;background:var(--board);border:3px solid var(--ink);border-radius:22px;padding:clamp(30px,4.5vw,44px) clamp(14px,3vw,28px) clamp(14px,3vw,28px);
+  background-image:radial-gradient(rgba(31,35,40,.08) 1px,transparent 1.5px);background-size:18px 18px;box-shadow:0 18px 40px -28px rgba(31,35,40,.6)}
+.grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,5.2vw,50px)}
+.track{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.track .road{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(31,35,40,.12))}
+.track .arw{fill:var(--ink);opacity:.55}
+.track .dash{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:2 9;stroke-linecap:round;opacity:.45}
+.track .lit{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .7s ease}
+.start{position:absolute;z-index:2;transform:translate(-50%,-50%);background:var(--ink);color:#fff;font-size:.72rem;font-weight:700;border-radius:99px;padding:3px 10px;letter-spacing:.02em}
+
+.tile{position:relative;z-index:1;aspect-ratio:1/1;min-height:0;border:0;border-radius:var(--radius);background:#fff;cursor:pointer;text-align:left;padding:12% 11% 10%;
+  display:flex;flex-direction:column;justify-content:space-between;gap:6px;
+  box-shadow:0 0 0 2px var(--c) inset,0 7px 0 -1px var(--cd),0 14px 18px -12px rgba(0,0,0,.45);
+  transition:transform .2s cubic-bezier(.2,1.4,.4,1),box-shadow .2s,background .3s,color .3s;animation:deal .45s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--o)*70ms)}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px) rotate(-1deg)}
+.tile .no{display:flex;align-items:center;justify-content:space-between}
+.tile .no b{display:inline-grid;place-items:center;width:2.1em;height:2.1em;border-radius:50%;background:var(--c);color:#fff;font-size:clamp(12px,1.9vw,16px)}
+.tile .qm{font-size:clamp(20px,3.4vw,30px);font-weight:800;color:var(--c);line-height:1;opacity:.85}
+.tile .q{font-weight:650;font-size:clamp(11.5px,1.75vw,15.5px);line-height:1.25}
+.tile.done{background:radial-gradient(circle at 30% 20%,var(--cl) -40%,var(--c) 55%,var(--cd) 120%);color:#fff}
+.tile.done .no b{background:#fff;color:var(--c)}
+.tile.done .qm{color:#fff}
+.tile.here{box-shadow:0 0 0 2px var(--c) inset,0 0 0 5px #fff,0 0 0 8px var(--c),0 7px 0 -1px var(--cd)}
+.tile.center{box-shadow:0 0 0 3px var(--c) inset,0 7px 0 -1px #000,0 14px 18px -12px rgba(0,0,0,.45)}
+@keyframes deal{from{opacity:0;transform:translateY(-14px) rotate(-6deg) scale(.9)}to{opacity:1;transform:none}}
+
+.pawn{position:absolute;z-index:3;width:clamp(26px,4vw,38px);pointer-events:none;transform:translate(-50%,-92%);transition:left .55s cubic-bezier(.3,1.3,.5,1),top .55s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+
+/* Carta */
+.scrim{position:absolute;inset:0;z-index:10;display:grid;place-items:start center;padding-top:clamp(20px,6vw,60px);background:rgba(238,241,246,.82);backdrop-filter:blur(2px);animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.card{width:min(560px,100%);perspective:1600px}
+.inner{position:relative;display:grid;transition:transform .6s cubic-bezier(.3,1.1,.4,1);transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:clamp(20px,4vw,32px);box-shadow:0 24px 50px -24px rgba(0,0,0,.55)}
+.front{background:radial-gradient(circle at 25% 15%,var(--cl) -30%,var(--c) 55%,var(--cd) 130%);color:#fff;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.back{background:#fff;transform:rotateY(180deg);border:3px solid var(--c)}
+.tag{display:flex;align-items:center;justify-content:space-between;font-size:.8rem;font-weight:700;letter-spacing:.02em}
+.tag span{background:rgba(255,255,255,.2);border-radius:99px;padding:3px 10px}
+.front h2{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.12;text-wrap:balance}
+.front .big{font-size:clamp(60px,10vw,96px);font-weight:800;line-height:.8;opacity:.25;align-self:flex-end}
+.flip{align-self:flex-start;border:0;background:#fff;color:var(--cd);border-radius:99px;padding:10px 20px;font-weight:700;cursor:pointer;min-height:44px;box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+.flip:hover{transform:translateY(-1px)}
+.back .tag{color:var(--c)}
+.back .tag span{background:color-mix(in srgb,var(--c) 12%,#fff)}
+.back h3{margin:10px 0 12px;font-size:1.15rem;line-height:1.25;color:var(--cd)}
+.back p{margin:0;font-size:1.02rem}
+.acts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.nbtn{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;cursor:pointer;font-size:.88rem;min-height:42px}
+.nbtn:hover{background:var(--soft)}
+.go{border:0;background:var(--c);color:#fff;border-radius:99px;padding:8px 18px;cursor:pointer;font-size:.9rem;font-weight:700;min-height:42px}
+.x{position:absolute;top:10px;right:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.card.flipped .x{color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+
+@media (max-width:520px){
+  .tile{padding:10% 9%;aspect-ratio:auto;min-height:118px}
+  .tile .qm{display:none}
+  .grid{gap:10px}
+  .front{min-height:240px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.card.flipped .front{visibility:hidden}}
+
+/* ===== Tema UFV (misma línea gráfica que el resto de actividades) ===== */
+:root{
+  --font-display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --font-body:"Crimson Text",Georgia,"Times New Roman",serif;
+  --ink:#001A33; --muted:#44586C; --line:#CACACA; --soft:#F1F6FF;
+  --brand:#003865; --brand-2:#649EFF; --accent:#FF5D74; --accent-2:#C03656;
+  --c1:#C03656; --c1-bg:#FFE9EC; --c1-mid:#FFD0D7;
+  --c2:#003865; --c2-bg:#E4ECF4; --c2-mid:#C9D9E8;
+  --c3:#1F5FBF; --c3-bg:#E8F0FF; --c3-mid:#CFE0FF;
+  --h1:#E8F0FF; --h2:#CFE0FF; --h3:#9DC1FF; --h4:#649EFF;
+  --or:#C03656; --or-dark:#C03656;
+  --ok:#1F6B3A; --ok-bg:#E8F5EA; --ko:#B42318; --ko-bg:#FDECEA;
+  --focus:#649EFF; --radius:16px;
+  --shadow:0 1px 2px rgba(0,26,51,.06),0 18px 40px -18px rgba(0,26,51,.28);
+  color-scheme:light;
+}
+html,body{background:#fff}
+body{font-family:var(--font-body);font-size:18px;line-height:1.55;padding:24px 16px 48px;color:var(--ink)}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--brand-2);outline-offset:3px}
+.shell{max-width:1040px;margin-inline:auto;display:flex;flex-direction:column;gap:20px}
+.hdr{display:block}
+.eyebrow{margin:0 0 6px;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.hdr h1{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(1.7rem,1.2rem + 2.4vw,2.4rem);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.kicker{margin:8px 0 0;font-family:var(--font-display);font-weight:700;font-size:1.05rem}
+.sub{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.card-shell{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(18px,3.2vw,30px)}
+.card-shell .wrap{max-width:none}
+
+.k0{--c:#1F5FBF;--cl:#A9C4F6;--cd:#0F3A80}
+.k1{--c:#003865;--cl:#7FA3C7;--cd:#001A33}
+.k2{--c:#C03656;--cl:#F3ABC9;--cd:#7D1C48}
+.k3{--c:#001A33;--cl:#44586C;--cd:#000}
+:root{--board:#F1F6FF}
+.card-shell .wrap{max-width:none}
+.intro{font-size:1.05rem;color:var(--ink)}
+.hint{font-size:.95rem}
+.tile .q,.front h2,.back h3,.go,.flip,.nbtn,.tag{font-family:var(--font-display)}
+.tile .q{font-weight:700}
+.go,.flip,.nbtn{font-weight:700}
+.back p{font-size:1.08rem;line-height:1.55}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="hdr"><p class="eyebrow">Bloque V. Nuestro modelo formativo como respuesta</p><h1>Este curso, por dentro</h1><p class="kicker">Recorrido · El diseño del curso a la luz de sus propios criterios</p><p class="sub">Nueve casillas, nueve preguntas y la respuesta en el reverso de cada carta.</p></header>
+<section class="card-shell">
+<div class="wrap" id="wrap">
+  <p class="intro">Un curso sobre el aprendizaje que se impartiera sin cuidar cómo se aprende en él sería la mejor refutación de sí mismo. Así que este curso ha sido, además de un contenido, un intento de encarnar lo que explica. Con aciertos y con límites, que también vas a ver.</p>
+  <div class="bar">
+    <p class="hint">Recorre el tablero: pulsa una casilla, lee la pregunta y da la vuelta a la carta.</p>
+    <div class="prog" aria-live="polite"><span id="pc">0 de 9</span><div class="pips" id="pips" aria-hidden="true"></div></div>
+  </div>
+  <div class="board">
+    <div class="grid" id="grid">
+      <svg class="track" id="track" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <div id="ov"></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const Q=[
+ {q:"Por qué en cada bloque volvíamos sobre cuestiones que ya habíamos trabajado",
+  a:"Porque el aprendizaje no sigue un recorrido lineal, sino que avanza en espiral. No se trataba de ir dejando atrás unos contenidos para abordar otros nuevos, sino de volver sobre los mismos elementos desde una mirada cada vez más profunda, incorporando nuevas perspectivas y estableciendo relaciones que antes no podías establecer. Queríamos que experimentaras en tu propio aprendizaje ese movimiento que tantas veces necesita recorrer el alumno para llegar a comprender algo en profundidad."},
+ {q:"Por qué cada bloque empezaba con una actividad",
+  a:"No era un recurso de amenidad. Era el intento de que tuvieras primero una vivencia (algo que ver, reconocer y sentir) antes que una definición. Cuando en el Bloque IV viste a Dwight extendiendo la mano, entendiste el condicionamiento clásico antes de leer una sola línea sobre Pavlov."},
+ {q:"Por qué antes de abordar los contenidos te planteábamos preguntas",
+  a:"Porque no queríamos darte respuestas a preguntas que todavía no te habías hecho. La pregunta era nuestro instrumento para despertar tu curiosidad, ayudarte a reconocer lo que sabías y lo que aún necesitabas comprender. Queríamos que llegaras al contenido con una inquietud propia, que encontraras en él algo que merecía la pena conocer. Era nuestro modo de poner en práctica aquello de «dar pan cuando hay hambre»."},
+ {q:"Por qué siempre te devolvíamos a tu propia aula",
+  a:"Todas las actividades del curso te han pedido describir una práctica tuya, real, reciente. Ese era nuestro modo de buscar el contacto con la realidad: hicimos de tu propia práctica docente el contexto real (con sus condiciones, sus limitaciones y sus consecuencias)."},
+ {q:"Por qué se anunciaron tres evaluaciones desde el primer bloque",
+  a:"La evaluación del aprendizaje en las autoevaluaciones, la evaluación para el aprendizaje en la segunda actividad de cada apartado, la evaluación como aprendizaje en las tareas finales. No era una taxonomía: era el intento de que la evaluación de este curso fuera evaluación transformadora, y de que lo vieras funcionando mientras lo estudiabas. Además, en 3 de las sesiones presenciales profundizamos en la evaluación como parte del aprendizaje haciendo hincapié en las distintas funciones que la caracterizan (comprobar el aprendizaje, orientar el resultado y potenciar el crecimiento) y tratando de dar ejemplos de cómo llevarla a tu aula."},
+ {q:"Por qué el feedback de los quizzes explicaba también las respuestas incorrectas",
+  a:"Porque un feedback que solo dice «bien» o «mal» califica; uno que dice por qué, orienta. Feedback y feedforward."},
+ {q:"Por qué cada apartado del Bloque IV terminaba en «el límite de esta teoría»",
+  a:"Para generar desequilibrio deliberadamente: cerrar cada tramo dejándote sin explicación suficiente, de modo que la teoría siguiente llegara como respuesta a una pregunta tuya y no como el punto siguiente de un temario."},
+ {q:"Por qué guardaste tres cosas que sabes y nadie te enseñó",
+  a:"Para que la última mirada, al final del Bloque IV, la hicieras tú y no nosotros. El descubrimiento, cuando lo hace el que aprende, se sostiene."},
+ {q:"Y por qué este bloque abría pidiéndote que abrieras tu carpeta",
+  a:"Porque la progresión no es acumulativa por sí sola: hace falta un momento en que el alumno vea el conjunto de lo que ha ido produciendo y reconozca que era un camino."}
+];
+// Casilla de la cuadrícula 3×3 (orden de lectura) que ocupa cada paso de la espiral: borde exterior en sentido horario y final en el centro.
+const SPIRAL=[0,1,2,5,8,7,6,3,4];
+const kOf=i=>i===8?'k3':'k'+(i%3);
+
+const $=id=>document.getElementById(id);
+const grid=$('grid'),track=$('track'),ov=$('ov'),wrap=$('wrap');
+const done=new Set(); let here=-1, completeSent=false, lastTile=null;
+
+// Casillas
+const cells=new Array(9);
+SPIRAL.forEach((cell,i)=>cells[cell]=i);
+grid.insertAdjacentHTML('beforeend',cells.map(i=>`
+  <button type="button" class="tile ${kOf(i)}${i===8?' center':''}" data-i="${i}" style="--o:${i}" aria-label="Casilla ${i+1}: ${Q[i].q}">
+    <span class="no"><b>${i+1}</b><span class="qm" aria-hidden="true">?</span></span>
+    <span class="q">${Q[i].q}</span>
+  </button>`).join(''));
+grid.insertAdjacentHTML('beforeend',`<span class="start" id="start">Salida</span>
+  <svg class="pawn" id="pawn" viewBox="0 0 40 56" aria-hidden="true"><defs><radialGradient id="pg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFB3BF"/><stop offset=".55" stop-color="#FF5D74"/><stop offset="1" stop-color="#C03656"/></radialGradient></defs>
+  <circle cx="20" cy="12" r="9" fill="url(#pg)"/><path d="M13 22h14l-2 6c5 4 8 12 9 22H6c1-10 4-18 9-22z" fill="url(#pg)"/><rect x="4" y="49" width="32" height="6" rx="3" fill="#C03656"/></svg>`);
+const tiles=[...grid.querySelectorAll('.tile')], tileOf=i=>grid.querySelector(`.tile[data-i="${i}"]`);
+tiles.forEach(t=>t.addEventListener('click',()=>open(+t.dataset.i)));
+
+$('pips').innerHTML=Q.map((_,i)=>`<span class="${kOf(i)}"></span>`).join('');
+
+// Pista en espiral y ficha
+let pathLen=0;
+function centre(el){const g=grid.getBoundingClientRect(),r=el.getBoundingClientRect();return [r.left+r.width/2-g.left,r.top+r.height/2-g.top,r]}
+function geom(){
+  const pts=Q.map((_,i)=>centre(tileOf(i)));
+  const board=grid.parentElement, pt=parseFloat(getComputedStyle(board).paddingTop)||30;
+  const [x0,y0,r0]=pts[0], sy=-pt-1;
+  return {pts,sx:x0,sy,first:y0-sy};
+}
+function draw(){
+  const {pts,sx,sy}=geom();
+  const gap=parseFloat(getComputedStyle(grid).rowGap)||30;
+  let d=`M${sx},${sy} L${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++) d+=` L${pts[i][0]},${pts[i][1]}`;
+  let arrows='';
+  for(let i=1;i<pts.length;i++){
+    const [ax,ay]=pts[i-1],[bx,by]=pts[i], mx=(ax+bx)/2, my=(ay+by)/2, ang=Math.atan2(by-ay,bx-ax)*180/Math.PI, s=Math.max(5,gap*0.16);
+    arrows+=`<path class="arw" d="M${-s},${-s} L${s},0 L${-s},${s} Z" transform="translate(${mx},${my}) rotate(${ang})"/>`;
+  }
+  track.innerHTML=`<path class="road" style="stroke-width:${Math.max(12,gap*0.62)}" d="${d}"/><path class="dash" d="${d}"/><path class="lit" id="lit" d="${d}"/>${arrows}`;
+  const lit=$('lit'); pathLen=lit.getTotalLength();
+  lit.style.strokeDasharray=pathLen; setLit();
+  const st=$('start'); st.style.left=sx+'px'; st.style.top=sy+'px';
+  placePawn();
+}
+function setLit(){
+  const lit=$('lit'); if(!lit) return;
+  // Se ilumina la pista hasta la casilla más lejana alcanzada
+  const far=Math.max(-1,...done);
+  if(far<0){lit.style.strokeDashoffset=pathLen;return}
+  const {pts,first}=geom(); let L=first;
+  for(let i=1;i<=far;i++) L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  lit.style.strokeDashoffset=Math.max(0,pathLen-L);
+}
+function placePawn(){
+  const p=$('pawn');
+  if(here<0){const st=$('start');p.style.left=(parseFloat(st.style.left)+54)+'px';p.style.top=(parseFloat(st.style.top)+40)+'px';return}
+  const [x,y,r]=centre(tileOf(here)); p.style.left=(x+r.width*0.28)+'px'; p.style.top=(y-r.height*0.12)+'px';
+}
+const ro=new ResizeObserver(()=>draw()); ro.observe(grid);
+
+function progress(){
+  $('pc').textContent=done.size+' de 9';
+  $('pips').querySelectorAll('span').forEach((s,i)=>s.classList.toggle('on',done.has(i)));
+  tiles.forEach(t=>{const i=+t.dataset.i;t.classList.toggle('done',done.has(i));t.classList.toggle('here',i===here)});
+  setLit();
+  if(done.size===9&&!completeSent){completeSent=true;try{window.parent.postMessage({type:'complete'},'*')}catch(e){}}
+}
+
+// Carta: pregunta → respuesta
+function open(i){
+  here=i; lastTile=tileOf(i); placePawn(); progress();
+  const nx=i<8?i+1:null;
+  ov.innerHTML=`<div class="scrim" id="scrim"><div class="card ${kOf(i)}" id="card" role="dialog" aria-modal="true" aria-labelledby="cq">
+    <div class="inner">
+      <div class="face front">
+        <button type="button" class="x" data-close aria-label="Cerrar la carta">×</button>
+        <div class="tag"><span>Casilla ${i+1} de 9</span></div>
+        <h2 id="cq">${Q[i].q}</h2>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px">
+          <button type="button" class="flip" id="flip">Dar la vuelta a la carta ↻</button>
+          <span class="big" aria-hidden="true">?</span>
+        </div>
+      </div>
+      <div class="face back" id="back" aria-hidden="true">
+        <button type="button" class="x" data-close aria-label="Cerrar la carta">×</button>
+        <div class="tag"><span>Casilla ${i+1} de 9</span></div>
+        <h3>${Q[i].q}</h3>
+        <p>${Q[i].a}</p>
+        <div class="acts">
+          <button type="button" class="nbtn" data-close>Volver al tablero</button>
+          ${nx!==null?`<button type="button" class="go" data-next="${nx}">Avanzar a la casilla ${nx+1} →</button>`:`<button type="button" class="go" data-close>Ver el tablero completo</button>`}
+        </div>
+      </div>
+    </div></div></div>`;
+  const card=$('card'), front=card.querySelector('.front'), back=$('back');
+  $('flip').addEventListener('click',()=>{
+    card.classList.add('flipped'); front.setAttribute('aria-hidden','true'); back.removeAttribute('aria-hidden');
+    done.add(i); progress();
+    setTimeout(()=>back.querySelector('.go').focus({preventScroll:true}),350);
+  });
+  ov.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',close));
+  ov.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.next)));
+  $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
+  try{wrap.scrollIntoView({block:'start'})}catch(e){}
+  $('flip').focus({preventScroll:true});
+}
+function close(){ov.innerHTML='';if(lastTile)lastTile.focus({preventScroll:true})}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&ov.firstChild) close();
+  if(e.key==='Tab'&&ov.firstChild){ // foco atrapado en la carta
+    const f=[...ov.querySelectorAll('button')].filter(b=>!b.closest('[aria-hidden="true"]'));
+    if(!f.length) return; const a=f[0], z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  }
+});
+progress();
+}
+</script>
+</body>
+</html>
